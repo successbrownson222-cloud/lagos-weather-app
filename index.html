@@ -1,40 +1,93 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lagos Weather App</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lagos Weather App — Task 04 Upgraded | Brownson</title>
 <style>
-body{font-family:system-ui;background:#000;color:#fff;text-align:center;padding:20px}
-.card{background:#111;border:1px solid #333;border-radius:16px;padding:20px;max-width:400px;margin:20px auto}
-input{padding:12px;border-radius:8px;border:1px solid #333;width:70%}
-button{padding:12px 20px;background:#22c55e;border:none;border-radius:8px;font-weight:bold;cursor:pointer}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:#020617;color:#fff;min-height:100vh;padding:20px}
+.wrap{max-width:750px;margin:auto;text-align:center}
+h1{font-size:clamp(30px,6vw,44px);letter-spacing:-1px} h1 span{color:#0ea5e9}
+p.sub{color:#94a3b8;margin:8px 0 20px}
+.search{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+input{flex:1;min-width:200px;padding:14px 16px;border-radius:999px;border:1px solid #1e293b;background:#0f172a;color:#fff;font-size:16px;outline:none}
+input:focus{border-color:#0ea5e9}
+button{padding:14px 22px;border-radius:999px;border:none;font-weight:800;cursor:pointer}
+.btn-primary{background:#0ea5e9;color:#fff}.btn-ghost{background:#1e293b;color:#fff}
+.quick{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.quick button{padding:8px 14px;background:#0f172a;border:1px solid #1e293b;color:#cbd5e1}
+.card{background:#0f172a;border:1px solid #1e293b;border-radius:24px;padding:28px;margin-top:16px}
+.big{font-size:clamp(64px,15vw,100px);font-weight:900;line-height:1}.big span{font-size:36px;color:#0ea5e9}
+.cond{font-size:20px;margin:8px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.stat{background:#020617;border:1px solid #1e293b;border-radius:14px;padding:14px}.stat small{color:#94a3b8}.stat b{display:block;font-size:20px;margin-top:4px}
+#msg{margin-top:16px;color:#facc15;font-weight:700}
+footer{margin-top:26px;color:#64748b;font-size:13px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<h1>🌦️ Lagos Weather</h1>
-<div class="card">
+<div class="wrap">
+<h1>🌦️ Lagos <span>Weather App</span></h1>
+<p class="sub">Task 04 — Weather API Portal • Async/Await • Geolocation • wttr.in API • FastAPI Backend</p>
+<div class="search">
 <input id="city" placeholder="Enter city e.g Lagos" value="Lagos">
-<button onclick="getWeather()">Check</button>
-<div id="result" style="margin-top:20px"></div>
+<button class="btn-primary" onclick="getWeather()">Check</button>
+<button class="btn-ghost" onclick="useMyLocation()">📍 My Location</button>
+</div>
+<div class="quick">
+<button onclick="quick('Lagos')">Lagos</button><button onclick="quick('Abuja')">Abuja</button><button onclick="quick('Kano')">Kano</button><button onclick="quick('Port Harcourt')">Port Harcourt</button><button onclick="quick('London')">London</button>
+</div>
+<div id="msg">Loading Lagos weather...</div>
+<div class="card" id="result" style="display:none">
+<div style="font-size:26px;font-weight:900" id="cityName"></div>
+<div class="big"><span id="temp"></span>°C</div>
+<div class="cond" id="desc"></div>
+<div class="grid">
+<div class="stat"><small>💧 Humidity</small><b id="hum"></b></div>
+<div class="stat"><small>💨 Wind</small><b id="wind"></b></div>
+<div class="stat"><small>👁️ Feels / Visibility</small><b id="extra"></b></div>
+</div>
+<p style="margin-top:14px;color:#94a3b8;font-size:13px">Data: wttr.in • Backend: FastAPI (api.py) • Frontend: Async/Await Fetch</p>
+</div>
+<footer>Built by Success Brownson | Lagos, Nigeria • <b>Stack:</b> Python, FastAPI, JavaScript, HTML/CSS</footer>
 </div>
 <script>
-async function getWeather(){
-  const city=document.getElementById('city').value;
-  document.getElementById('result').innerHTML='Loading...';
+async function getWeather(city){
+  const c = city || document.getElementById('city').value.trim() || 'Lagos';
+  const resEl=document.getElementById('result'),msg=document.getElementById('msg');
+  msg.textContent='⏳ Fetching weather for '+c+'...'; resEl.style.display='none';
   try{
-    const res=await fetch(`https://wttr.in/${city}?format=j1`);
-    const data=await res.json();
-    const cur=data.current_condition[0];
-    document.getElementById('result').innerHTML=`
-      <h2>${city}</h2>
-      <h1>${cur.temp_C}°C</h1>
-      <p>${cur.weatherDesc[0].value}</p>
-      <p>Humidity: ${cur.humidity}% | Wind: ${cur.windspeedKmph} km/h</p>
-    `;
-  }catch(e){document.getElementById('result').innerHTML='Error fetching weather';}
+    // Async/Await + Fetch API - same wttr.in you already use
+    const res = await fetch(`https://wttr.in/${encodeURIComponent(c)}?format=j1`);
+    const data = await res.json();
+    const cur = data.current_condition[0];
+    const area = data.nearest_area?.[0]?.areaName?.[0]?.value || c;
+    document.getElementById('cityName').textContent=area;
+    document.getElementById('temp').textContent=cur.temp_C;
+    document.getElementById('desc').textContent=cur.weatherDesc[0].value;
+    document.getElementById('hum').textContent=cur.humidity+'%';
+    document.getElementById('wind').textContent=cur.windspeedKmph+' km/h';
+    document.getElementById('extra').textContent=cur.FeelsLikeC+'°C / '+cur.visibility+' km';
+    msg.textContent='✅ Live data loaded for '+area; resEl.style.display='block';
+  }catch(e){ msg.textContent='❌ Error fetching weather. Check internet and try again.'; }
 }
+function quick(city){ document.getElementById('city').value=city; getWeather(city); }
+async function useMyLocation(){
+  const msg=document.getElementById('msg');
+  if(!navigator.geolocation){ msg.textContent='❌ Geolocation not supported.'; return; }
+  msg.textContent='📍 Getting your location...';
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    try{
+      // Reverse geocode lat/lon to city name using Open-Meteo (free, no key)
+      const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${pos.coords.latitude}&longitude=${pos.coords.longitude}&localityLanguage=en`);
+      const j=await r.json(); const city=j.city||j.locality||'Lagos';
+      document.getElementById('city').value=city; getWeather(city);
+    }catch(e){ getWeather('Lagos'); }
+  },()=>{ msg.textContent='❌ Location permission denied. Search a city instead.'; });
+}
+document.getElementById('city').addEventListener('keydown',e=>{ if(e.key==='Enter') getWeather(); });
 getWeather();
 </script>
-<p style="color:#666">Built by Success Brownson</p>
 </body>
 </html>
